@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -33,6 +34,27 @@ class ModernPrinterGUITests(unittest.TestCase):
         self.assertIsNotNone(self.gui.model)
         self.assertEqual(self.gui.print_button["text"], "🖨️ 打印标签")
         self.assertTrue(hasattr(self.gui, "test_connection"))
+
+    def test_hand_cursor_survives_button_state_changes(self) -> None:
+        expected = "pointinghand" if sys.platform == "darwin" else "hand2"
+        button = self.gui.print_button
+        self.assertEqual(button["cursor"], expected)
+        for tab in self.gui.tab_buttons.values():
+            self.assertEqual(tab["cursor"], expected)
+
+        def configure_dict(state):
+            button.configure({"state": state})
+
+        def set_item(state):
+            button["state"] = state
+
+        for change in (button.set_state, lambda state: button.configure(state=state),
+                       lambda state: button.config(state=state), configure_dict, set_item):
+            with self.subTest(change=change):
+                change("disabled")
+                self.assertEqual(button["cursor"], "arrow")
+                change("normal")
+                self.assertEqual(button["cursor"], expected)
 
     def test_insert_date_presets(self) -> None:
         self.gui.model.clear()

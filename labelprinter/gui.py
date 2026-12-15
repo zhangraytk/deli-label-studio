@@ -70,6 +70,8 @@ except ImportError:
 
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 STICKERS_DIR = ASSETS_DIR / "stickers"
+# X11 Tk rejects the macOS-only pointinghand cursor.
+HAND_CURSOR = "pointinghand" if sys.platform == "darwin" else "hand2"
 
 
 @dataclass
@@ -229,7 +231,7 @@ class ModernButton(tk.Label):
         font: tuple[str, int, str] | tuple[str, int] = (".AppleSystemUIFont", 11),
         padx: int = 10,
         pady: int = 5,
-        cursor: str = "pointinghand",
+        cursor: str = HAND_CURSOR,
         state: str = "normal",
         anchor: str = "center",
         **kwargs,
@@ -285,7 +287,7 @@ class ModernButton(tk.Label):
         self._state = state
         opts: dict[str, Any] = {
             "state": state,
-            "cursor": "pointinghand" if state == "normal" else "arrow",
+            "cursor": HAND_CURSOR if state == "normal" else "arrow",
         }
         if text is not None:
             opts["text"] = text
@@ -301,11 +303,11 @@ class ModernButton(tk.Label):
         if "state" in kwargs:
             self._state = kwargs["state"]
             if "cursor" not in kwargs:
-                kwargs["cursor"] = "pointinghand" if self._state == "normal" else "arrow"
+                kwargs["cursor"] = HAND_CURSOR if self._state == "normal" else "arrow"
         elif cnf and isinstance(cnf, dict) and "state" in cnf:
             self._state = cnf["state"]
             if "cursor" not in cnf:
-                cnf["cursor"] = "pointinghand" if self._state == "normal" else "arrow"
+                cnf["cursor"] = HAND_CURSOR if self._state == "normal" else "arrow"
         return super().configure(cnf, **kwargs)
 
     config = configure
@@ -313,7 +315,7 @@ class ModernButton(tk.Label):
     def __setitem__(self, key: str, value: Any) -> None:
         if key == "state":
             self._state = value
-            super().configure(state=value, cursor="pointinghand" if value == "normal" else "arrow")
+            super().configure(state=value, cursor=HAND_CURSOR if value == "normal" else "arrow")
         else:
             super().__setitem__(key, value)
 
@@ -626,7 +628,7 @@ class ModernPrinterGUI:
                 fg=t.text_main if key == "text" else t.text_muted,
                 padx=6,
                 pady=5,
-                cursor="pointinghand",
+                cursor=HAND_CURSOR,
             )
             btn.grid(row=0, column=idx, sticky="ew", padx=1)
             btn.bind("<Button-1>", lambda _e, k=key: self.switch_tab(k))
@@ -943,7 +945,7 @@ class ModernPrinterGUI:
                         bd=0,
                         padx=3,
                         pady=3,
-                        cursor="pointinghand",
+                        cursor=HAND_CURSOR,
                     )
                     btn.bind("<Button-1>", lambda _e, p=sticker_path: self.add_file_sticker(p))
                     btn.grid(row=row, column=col, padx=3, pady=3)
