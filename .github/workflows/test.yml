@@ -1,0 +1,54 @@
+name: Tests and Mac package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 30
+    env:
+      DELI_SKIP_TK_TESTS: "1"
+      DELI_SKIP_SWIFT_TESTS: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run all non-Tk tests (including Swift validation)
+        run: python tests/run_tests.py
+      - name: Compile helper and Swift release; package app ZIP
+        run: DELI_PYTHON="$(command -v python)" bash build-mac-app.sh
+      - name: Upload Mac ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: deli-label-studio-mac
+          path: dist/得力趣贴贴-Mac.zip
+          if-no-files-found: error
+
+  tk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DELI_SKIP_TK_TESTS: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      # Use the distro Python with its matching Tk, rather than attaching a
+      # system python3-tk package to setup-python's unrelated interpreter.
+      - name: Install distro Tk and virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y python3-tk python3-venv xvfb xauth
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/deli-tk"
+          "$RUNNER_TEMP/deli-tk/bin/python" -m pip install -r requirements.txt
+      - name: Run Tk tests under xvfb (missing Tk/display is a failure)
+        run: xvfb-run -a "$RUNNER_TEMP/deli-tk/bin/python" tests/run_tests.py --pattern test_gui.py

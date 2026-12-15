@@ -1,0 +1,26 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.build/
+dist/
+*.egg-info/
+.agents/
+.codex/
+.local/
+SKILL.md
+labelprinter/compat_append.tmp
+# Local reverse-engineering inputs and extracted third-party material.
+*.apk
+analysis/*
+!analysis/mac_cli.py
+!analysis/mac_rfid.py
+!analysis/mac-spp-client.m
+!analysis/q1a_ss_capture.py
+!analysis/printer_controls.py
+!analysis/device_session.py
+labelprinter/assets/stickers/*.png
+.env
+.env.*
+*.log
+*.xcuserstate
